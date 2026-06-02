@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результаты поиска туров</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* ===== ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ТОЛЬКО ДЛЯ СТРАНИЦЫ РЕЗУЛЬТАТОВ ===== */
+
+        /* Основной контейнер */
+        .search-results-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Карточка результатов */
+        .results-card {
+            background-color: #33A19F;
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .results-title {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        /* ===== ГОРИЗОНТАЛЬНАЯ ПАНЕЛЬ ФИЛЬТРОВ ===== */
+        .filter-bar {
+            background: white;
+            height: 56px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            scrollbar-width: thin;
+            gap: 0;
+            padding: 0 20px;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-bar::-webkit-scrollbar {
+            height: 3px;
+        }
+        .filter-bar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .filter-bar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .filter-chip {
+            flex-shrink: 0;
+            background: transparent;
+            border: none;
+            font-size: 15px;
+            font-weight: 400;
+            color: #6c757d;
+            padding: 0 0 12px 0;
+            margin-right: 28px;
+            cursor: pointer;
+            transition: color 0.2s ease, font-weight 0.1s;
+            position: relative;
+            line-height: 56px;
+            font-family: inherit;
+        }
+
+        .filter-chip:last-child {
+            margin-right: 0;
+        }
+
+        /* АКТИВНОЕ СОСТОЯНИЕ */
+        .filter-chip.active {
+            color: #1e2f5e;
+            font-weight: 700;
+        }
+
+        .filter-chip.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #1e2f5e;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .filter-chip:active {
+            opacity: 0.7;
+        }
+
+        /* Список отелей */
+        .hotels-list {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        /* Карточка отеля */
+        .hotel-card {
+            background-color: white;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .hotel-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        /* Верхняя часть карточки с картинкой */
+        .hotel-image-container {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .hotel-image {
+            width: 200px;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+        }
+
+        .hotel-info {
+            flex: 1;
+            padding: 18px 20px;
+        }
+
+        .hotel-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #000;
+            margin-bottom: 6px;
+        }
+
+        .hotel-address {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .hotel-stars {
+            color: #ffc107;
+            font-size: 14px;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .hotel-description {
+            font-size: 12px;
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .hotel-links {
+            display: flex;
+            gap: 20px;
+            margin: 12px 0;
+        }
+
+        .hotel-links span {
+            font-size: 12px;
+            font-weight: bold;
+            color: #33A19F;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .hotel-links span:hover {
+            color: #229a8e;
+        }
+
+        /* Нижняя часть карточки с ценой */
+        .hotel-price-section {
+            background-color: #f8f9fa;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .current-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .discount {
+            font-size: 14px;
+            font-weight: bold;
+            color: #ff4444;
+            background-color: #ffe0e0;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .hotel-image-container {
+                flex-direction: column;
+            }
+            .hotel-image {
+                width: 100%;
+                height: 180px;
+            }
+            .filter-chip {
+                font-size: 13px;
+                margin-right: 20px;
+            }
+            .filter-bar {
+                padding: 0 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="search-results-container">
+    <!-- Верхнее меню (стили из внешнего CSS) -->
+    <div class="top-menu">
+        <span onclick="window.location.href='/'">Поиск туров</span>
+        <span onclick="window.location.href='/hot-tours'">Горящие туры</span>
+        <span onclick="window.location.href='/schedule'">Расписание чартеров</span>
+        <span onclick="window.location.href='/min-prices'">Минимальные цены</span>
+    </div>
+
+    <!-- Основная карточка результатов -->
+    <div class="results-card">
+        <button class="close-btn" onclick="window.location.href='/'">✕</button>
+        <div class="results-title">РЕЗУЛЬТАТЫ ПОИСКА</div>
+
+        <!-- ГОРИЗОНТАЛЬНАЯ ПАНЕЛЬ ФИЛЬТРОВ -->
+        <div class="filter-bar">
+            <button class="filter-chip active" data-filter="price">По цене</button>
+            <button class="filter-chip" data-filter="operators">Туроператоры</button>
+            <button class="filter-chip" data-filter="group">Сгруппировать по курортам</button>
+            <button class="filter-chip" data-filter="map">На карте</button>
+        </div>
+
+        <!-- Список отелей -->
+        <div class="hotels-list" id="hotelsList">
+            <!-- Карточки загружаются через JavaScript -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // Данные об отелях с картинками
+    const hotelsData = [
+        {
+            id: 1,
+            name: "Petit Palace Posada del Peine",
+            address: "Calle Postas, 17, Мадрид 244 м от центра",
+            stars: "★★★★☆",
+            description: "Четырехзвездочный отель расположен в здании 17 века, в историческом центре Мадрида, рядом с Пласа Майор и Пуэрта дель Соль. От отеля можно за 10 минут дойти до музеев Прадо и Тиссена-Борнемисы.",
+            price: 20512,
+            discount: "-35%",
+            image: "https://i.pinimg.com/736x/92/77/62/927762e10ab97926e63caba0917f7634.jpg",
+            operator: "Coral Travel",
+            resort: "Мадрид"
+        },
+        {
+            id: 2,
+            name: "Compostela Suites Apartments",
+            address: "C/ Zambrana, 4, Мадрид 11 км от центра",
+            stars: "★★★☆☆",
+            description: "Апарт отель находится в Мадриде, расположен в 11 км от центра города. Рядом с апарт отелем можно прогуляться. Неподалёку: Аламеда де Осуна, Парк Буэн Ретиро и Центр искусств королевы Софии.",
+            price: 9311,
+            discount: "-55%",
+            image: "https://i.pinimg.com/736x/a1/2c/4a/a12c4aa7c4ffa88166351b9f6e903d5c.jpg",
+            operator: "Anex Tour",
+            resort: "Мадрид"
+        },
+        {
+            id: 3,
+            name: "Casual del Cine Valencia Hotel",
+            address: "Convento San Francisco, 7, Валенсия 187 м от центра",
+            stars: "★★★★☆",
+            description: "Ищешь, где переночевать между долгими прогулками по городу? Отель располагается в Валенсии, находится в центре города. Утром можно выпить кофе, наблюдая из окна за жизнью города.",
+            price: 14895,
+            discount: "-10%",
+            image: "https://i.pinimg.com/736x/8f/ec/4f/8fec4f8e796d3ca23839dbc4b577e2ad.jpg",
+            operator: "Pegas Touristik",
+            resort: "Валенсия"
+        },
+        {
+            id: 4,
+            name: "Sunmar Majesty Beach",
+            address: "Avenida de España, 18, Бенидорм",
+            stars: "★★★★★",
+            description: "Роскошный отель с собственным спа-центром и видом на море. Идеально для пляжного отдыха.",
+            price: 45600,
+            discount: "-20%",
+            image: "https://i.pinimg.com/736x/ce/bc/81/cebc813f8947f88ec53d5d407f0acbd2.jpg",
+            operator: "Sunmar",
+            resort: "Бенидорм"
+        }
+    ];
+
+    // Функция для отображения карточек отелей
+    function renderHotels(hotels) {
+        const container = document.getElementById('hotelsList');
+        if (!container) return;
+
+        if (!hotels || hotels.length === 0) {
+            container.innerHTML = '<div style="text-align: center; padding: 50px; background: white; border-radius: 16px;">😔 Отелей не найдено. Попробуйте другие фильтры.</div>';
+            return;
+        }
+
+        let html = '';
+        for (let hotel of hotels) {
+            html += `
+                <div class="hotel-card" data-id="${hotel.id}">
+                    <div class="hotel-image-container">
+                        <div class="hotel-image" style="background-image: url('${hotel.image}');"></div>
+                        <div class="hotel-info">
+                            <div class="hotel-name">${hotel.name}</div>
+                            <div class="hotel-address">${hotel.address}</div>
+                            <div class="hotel-stars">${hotel.stars}</div>
+                            <div class="hotel-description">${hotel.description}</div>
+                            <div class="hotel-links">
+                                <span onclick="alert('Подробнее об отеле ${hotel.name}')">об отеле</span>
+                                <span onclick="window.location.href='/map'">карта</span>
+                                <span onclick="alert('Номера отеля ${hotel.name}')">номера</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hotel-price-section">
+                        <span class="current-price">${hotel.price.toLocaleString()} ₽</span>
+                        <span class="discount">${hotel.discount}</span>
+                    </div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+    }
+
+    // Логика для кнопок фильтров
+    let currentHotels = [...hotelsData];
+
+    function filterByPrice() {
+        const sorted = [...hotelsData].sort((a, b) => a.price - b.price);
+        currentHotels = sorted;
+        renderHotels(currentHotels);
+        console.log('Сортировка по цене (от дешевых к дорогим)');
+    }
+
+    function filterByOperators() {
+        // Группировка по туроператорам
+        const operatorMap = new Map();
+        hotelsData.forEach(hotel => {
+            if (!operatorMap.has(hotel.operator)) operatorMap.set(hotel.operator, []);
+            operatorMap.get(hotel.operator).push(hotel);
+        });
+
+        let html = '';
+        for (let [op, hotels] of operatorMap.entries()) {
+            html += `<div style="background: white; border-radius: 16px; margin-bottom: 20px; padding: 15px;">
+                        <div style="font-weight: bold; font-size: 16px; margin-bottom: 12px; color: #33A19F;">✈️ Туроператор: ${op}</div>`;
+            for (let h of hotels) {
+                html += `<div style="padding: 10px; border-bottom: 1px solid #eee;">
+                            <strong>${h.name}</strong> - ${h.price.toLocaleString()} ₽
+                         </div>`;
+            }
+            html += `</div>`;
+        }
+        document.getElementById('hotelsList').innerHTML = html;
+        console.log('Группировка по туроператорам');
+    }
+
+    function filterClose() {
+        currentHotels = [...hotelsData];
+        renderHotels(currentHotels);
+        console.log('Сброс фильтров');
+    }
+
+    function filterGroupByResort() {
+        const resortMap = new Map();
+        hotelsData.forEach(hotel => {
+            if (!resortMap.has(hotel.resort)) resortMap.set(hotel.resort, []);
+            resortMap.get(hotel.resort).push(hotel);
+        });
+
+        let html = '';
+        for (let [resort, hotels] of resortMap.entries()) {
+            html += `<div style="background: white; border-radius: 16px; margin-bottom: 20px; padding: 15px;">
+                        <div style="font-weight: bold; font-size: 16px; margin-bottom: 12px; color: #33A19F;">🏖️ Курорт: ${resort}</div>`;
+            for (let h of hotels) {
+                html += `<div style="padding: 10px; border-bottom: 1px solid #eee;">
+                            <strong>${h.name}</strong> - ${h.price.toLocaleString()} ₽
+                         </div>`;
+            }
+            html += `</div>`;
+        }
+        document.getElementById('hotelsList').innerHTML = html;
+        console.log('Группировка по курортам');
+    }
+
+    function filterMap() {
+        window.location.href = '/map';
+    }
+
+    // Обработчики для кнопок фильтров
+    const filterChips = document.querySelectorAll('.filter-chip');
+
+    filterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            const filterValue = chip.getAttribute('data-filter');
+
+            // Убираем активный класс со всех
+            filterChips.forEach(c => c.classList.remove('active'));
+            // Добавляем активный класс на нажатую кнопку
+            chip.classList.add('active');
+
+            // Выполняем соответствующее действие
+            switch(filterValue) {
+                case 'price':
+                    filterByPrice();
+                    break;
+                case 'operators':
+                    filterByOperators();
+                    break;
+                case 'close':
+                    filterClose();
+                    break;
+                case 'group':
+                    filterGroupByResort();
+                    break;
+                case 'map':
+                    filterMap();
+                    break;
+            }
+        });
+    });
+
+    // Инициализация
+    renderHotels(currentHotels);
+</script>
+
+</body>
+</html>

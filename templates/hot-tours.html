@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Горящие туры из Москвы</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* ===== ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ТОЛЬКО ДЛЯ СТРАНИЦЫ ГОРЯЩИХ ТУРОВ ===== */
+
+        /* Контейнер */
+        .hot-tours-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Шапка страницы */
+        .page-header {
+            background-color: #33A19F;
+            border-radius: 16px;
+            padding: 25px 30px;
+            margin-bottom: 30px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .back-arrow {
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .back-arrow:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+
+        /* Панель фильтров */
+        .filters-panel {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .filter-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #000;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px 0;
+        }
+
+        .filter-value:hover {
+            color: #2ec4b6;
+        }
+
+        /* Сетка карточек */
+        .tours-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        /* Карточка тура */
+        .tour-card {
+            background-color: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .tour-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        /* Изображение */
+        .tour-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        /* Бейдж скидки */
+        .discount-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background-color: #ff6b6b;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            z-index: 2;
+        }
+
+        /* Информация о туре */
+        .tour-info {
+            padding: 20px;
+        }
+
+        .tour-location {
+            font-size: 18px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 8px;
+        }
+
+        .tour-details {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .tour-price {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2ec4b6;
+            margin-bottom: 12px;
+        }
+
+        .tour-time {
+            display: inline-block;
+            background-color: #e9ecef;
+            color: #2ec4b6;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 900px) {
+            .tours-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .tours-grid {
+                grid-template-columns: 1fr;
+            }
+            .filters-panel {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="hot-tours-container">
+    <!-- Навигация (стили из внешнего CSS) -->
+    <div class="navbar">
+        <span onclick="window.location.href='/'" class="nav-item">Поиск туров</span>
+        <span onclick="window.location.href='/hot-tours'" class="nav-item active">Горящие туры</span>
+        <span onclick="window.location.href='/schedule'" class="nav-item">Расписание чартеров</span>
+        <span onclick="window.location.href='/min-prices'" class="nav-item">Минимальные цены</span>
+    </div>
+
+    <!-- Шапка страницы -->
+    <div class="page-header">
+        <div class="header-top">
+            <div class="back-arrow" onclick="window.location.href='/'">←</div>
+            <h1 class="header-title">Горящие туры из Москвы</h1>
+        </div>
+    </div>
+
+    <!-- Панель фильтров -->
+    <div class="filters-panel">
+        <div class="filter-group">
+            <span class="filter-label">Город вылета</span>
+            <select class="filter-value" id="cityFilter" style="background: none; border: none; font-weight: 700; font-size: 16px;">
+                <option value="Москва">Москва ✈️</option>
+                <option value="Санкт-Петербург">Санкт-Петербург ✈️</option>
+                <option value="Екатеринбург">Екатеринбург ✈️</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <span class="filter-label">Страна</span>
+            <select class="filter-value" id="countryFilter" style="background: none; border: none; font-weight: 700; font-size: 16px;">
+                <option value="all">Все страны</option>
+                <option value="Абхазия">Абхазия</option>
+                <option value="Армения">Армения</option>
+                <option value="Узбекистан">Узбекистан</option>
+                <option value="Турция">Турция</option>
+                <option value="Египет">Египет</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <span class="filter-label">Сортировка</span>
+            <select class="filter-value" id="sortFilter" style="background: none; border: none; font-weight: 700; font-size: 16px;">
+                <option value="default">По умолчанию</option>
+                <option value="price_asc">Сначала дешевле</option>
+                <option value="price_desc">Сначала дороже</option>
+                <option value="discount">По размеру скидки</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <span class="filter-label">Длительность</span>
+            <select class="filter-value" id="nightsFilter" style="background: none; border: none; font-weight: 700; font-size: 16px;">
+                <option value="all">Любая</option>
+                <option value="5">5-7 ночей</option>
+                <option value="7">7-10 ночей</option>
+                <option value="10">10+ ночей</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Сетка туров -->
+    <div class="tours-grid" id="toursGrid">
+        <!-- Карточки загружаются через JavaScript -->
+    </div>
+</div>
+
+<script>
+    // Данные о горящих турах с картинками
+    const hotTours = [
+        {
+            id: 1,
+            country: "Абхазия",
+            city: "Гагра",
+            price: 25450,
+            oldPrice: 34400,
+            discount: 26,
+            nights: 7,
+            meal: "Завтрак",
+            date: "21 мая",
+            time: "Сегодня 20:00",
+            image: "https://i.pinimg.com/736x/c7/4f/f9/c74ff9c7c6e83fe98b9e443531aa097f.jpg"
+        },
+        {
+            id: 2,
+            country: "Армения",
+            city: "Ереван",
+            price: 18900,
+            oldPrice: 22200,
+            discount: 15,
+            nights: 7,
+            meal: "Завтрак+ужин",
+            date: "15 мая",
+            time: "Завтра 14:00",
+            image: "https://i.pinimg.com/1200x/f8/30/f3/f830f354ca84802d134ccfdc1a9b7328.jpg"
+        },
+        {
+            id: 3,
+            country: "Узбекистан",
+            city: "Ташкент",
+            price: 23000,
+            oldPrice: 29100,
+            discount: 21,
+            nights: 10,
+            meal: "Завтрак",
+            date: "10 мая",
+            time: "Вчера 16:45",
+            image: "https://i.pinimg.com/1200x/31/dd/bf/31ddbfad086e6ce1463f12c01ca36d70.jpg"
+        },
+        {
+            id: 4,
+            country: "Турция",
+            city: "Анталья",
+            price: 35200,
+            oldPrice: 50200,
+            discount: 30,
+            nights: 7,
+            meal: "All Inclusive",
+            date: "25 мая",
+            time: "Сегодня 22:30",
+            image: "https://i.pinimg.com/736x/9e/e4/a0/9ee4a018e7fa6e5e786c94ed438790e1.jpg"
+        },
+        {
+            id: 5,
+            country: "Египет",
+            city: "Хургада",
+            price: 41041,
+            oldPrice: 54700,
+            discount: 25,
+            nights: 7,
+            meal: "All Inclusive",
+            date: "28 мая",
+            time: "Завтра 09:00",
+            image: "https://i.pinimg.com/736x/54/35/e1/5435e18c2b0207880a99fe322082f85c.jpg"
+        },
+        {
+            id: 6,
+            country: "Россия",
+            city: "Сочи",
+            price: 9699,
+            oldPrice: 14900,
+            discount: 35,
+            nights: 5,
+            meal: "Завтрак",
+            date: "18 мая",
+            time: "Сегодня 21:00",
+            image: "https://i.pinimg.com/736x/5c/4f/fa/5c4ffa1799dbfb192960042f8749eb8f.jpg"
+        }
+    ];
+
+    // Функция для отображения туров
+    function renderTours(tours) {
+        const grid = document.getElementById('toursGrid');
+        if (!grid) return;
+
+        if (tours.length === 0) {
+            grid.innerHTML = '<div style="text-align: center; padding: 50px; background: white; border-radius: 16px;">😔 Туров не найдено. Попробуйте изменить фильтры.</div>';
+            return;
+        }
+
+        let html = '';
+        for (let tour of tours) {
+            html += `
+                <div class="tour-card" data-id="${tour.id}">
+                    <div class="tour-image" style="background-image: url('${tour.image}'); background-size: cover; background-position: center;">
+                        <div class="discount-badge">-${tour.discount}%</div>
+                    </div>
+                    <div class="tour-info">
+                        <div class="tour-location">${tour.country}, ${tour.city}</div>
+                        <div class="tour-details">${tour.date}, ${tour.nights} ночей, ${tour.meal}</div>
+                        <div class="tour-price">${tour.price.toLocaleString()} ₽</div>
+                        <div class="tour-time">${tour.time}</div>
+                    </div>
+                </div>
+            `;
+        }
+        grid.innerHTML = html;
+    }
+
+    // Фильтрация и сортировка
+    let currentTours = [...hotTours];
+
+    function applyFilters() {
+        const countryFilter = document.getElementById('countryFilter').value;
+        const nightsFilter = document.getElementById('nightsFilter').value;
+        const sortFilter = document.getElementById('sortFilter').value;
+
+        // Фильтрация по стране
+        let filtered = [...hotTours];
+        if (countryFilter !== 'all') {
+            filtered = filtered.filter(tour => tour.country === countryFilter);
+        }
+
+        // Фильтрация по длительности
+        if (nightsFilter !== 'all') {
+            if (nightsFilter === '5') {
+                filtered = filtered.filter(tour => tour.nights >= 5 && tour.nights <= 7);
+            } else if (nightsFilter === '7') {
+                filtered = filtered.filter(tour => tour.nights >= 7 && tour.nights <= 10);
+            } else if (nightsFilter === '10') {
+                filtered = filtered.filter(tour => tour.nights >= 10);
+            }
+        }
+
+        // Сортировка
+        if (sortFilter === 'price_asc') {
+            filtered.sort((a, b) => a.price - b.price);
+        } else if (sortFilter === 'price_desc') {
+            filtered.sort((a, b) => b.price - a.price);
+        } else if (sortFilter === 'discount') {
+            filtered.sort((a, b) => b.discount - a.discount);
+        }
+
+        currentTours = filtered;
+        renderTours(currentTours);
+    }
+
+    // Обработчики событий
+    document.getElementById('countryFilter').addEventListener('change', applyFilters);
+    document.getElementById('nightsFilter').addEventListener('change', applyFilters);
+    document.getElementById('sortFilter').addEventListener('change', applyFilters);
+    document.getElementById('cityFilter').addEventListener('change', function() {
+        // Можно добавить логику смены города
+        console.log('Город вылета:', this.value);
+    });
+
+    // Инициализация
+    renderTours(currentTours);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Карта отелей</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* ===== ОСНОВНЫЕ СТИЛИ ДЛЯ КАРТЫ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* КОНТЕЙНЕР КАРТЫ */
+        .map-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(145deg, #b8e6e6 0%, #8fd6d6 100%);
+            overflow: hidden;
+            cursor: grab;
+        }
+
+        .map-container:active {
+            cursor: grabbing;
+        }
+
+        /* Канвас карты (для зумирования) */
+        .map-canvas {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.2s ease-out;
+            transform-origin: center center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Силуэт Испании */
+        .spain-shape {
+            width: 70vw;
+            height: 70vh;
+            background: linear-gradient(135deg, #e8dcc8 0%, #d4c8b0 100%);
+            border-radius: 45% 55% 48% 52% / 42% 45% 55% 58%;
+            position: relative;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.05), 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        /* Зеленые зоны (леса/парки) */
+        .forest-zone {
+            position: absolute;
+            background: rgba(120, 160, 100, 0.4);
+            border-radius: 50%;
+            filter: blur(15px);
+        }
+
+        .forest1 { width: 150px; height: 150px; top: 15%; left: 10%; }
+        .forest2 { width: 200px; height: 120px; bottom: 20%; right: 15%; }
+        .forest3 { width: 100px; height: 100px; top: 50%; left: 30%; }
+
+        /* Города на карте */
+        .city-marker {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .city-marker:hover {
+            transform: scale(1.1);
+        }
+
+        .city-dot {
+            width: 10px;
+            height: 10px;
+            background: #ff4d4f;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .city-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #333;
+            margin-top: 4px;
+            background: rgba(255,255,255,0.9);
+            padding: 2px 6px;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        .madrid { top: 45%; left: 48%; }
+        .barcelona { top: 32%; left: 72%; }
+        .valencia { top: 52%; left: 65%; }
+        .sevilla { top: 72%; left: 28%; }
+        .malaga { top: 68%; left: 38%; }
+        .bilbao { top: 28%; left: 25%; }
+
+        /* ===== ПЛАВАЮЩИЕ ЭЛЕМЕНТЫ УПРАВЛЕНИЯ ===== */
+
+        /* 1. Кнопка фильтров (слева сверху) */
+        .filters-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2ec4b6;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        .filters-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        /* 2. Панель инструментов (справа сверху) */
+        .tools-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: white;
+            border-radius: 40px;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .tool-icon {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+            padding: 6px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .tool-icon:hover {
+            background: #f0f6ff;
+            color: #2ec4b6;
+        }
+
+        .tools-divider {
+            width: 1px;
+            height: 24px;
+            background: #e0e0e0;
+        }
+
+        .close-tools-btn {
+            background: none;
+            border: none;
+            border-left: 1px solid #e0e0e0;
+            padding-left: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2ec4b6;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .close-tools-btn:hover {
+            color: #ff4d4f;
+        }
+
+        /* 3. Блок зума (справа по центру) */
+        .zoom-controls {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            background: white;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .zoom-btn {
+            width: 44px;
+            height: 44px;
+            background: white;
+            border: none;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: #2ec4b6;
+        }
+
+        .zoom-btn:first-child {
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .zoom-btn:hover {
+            background: #f5f5f5;
+        }
+
+        /* 4. Кнопка избранное (справа снизу) */
+        .favorites-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            background: white;
+            border: none;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            transition: all 0.2s;
+            color: #ff4d4f;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .favorites-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .favorites-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* 5. Боковая панель фильтров (выезжающая) */
+        .filter-sidebar {
+            position: absolute;
+            top: 0;
+            left: -320px;
+            width: 320px;
+            height: 100%;
+            background: white;
+            z-index: 200;
+            transition: left 0.3s ease;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .filter-sidebar.open {
+            left: 0;
+        }
+
+        .filter-header {
+            padding: 20px;
+            background: #2ec4b6;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .filter-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .filter-section {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .filter-section h4 {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .location-list {
+            list-style: none;
+        }
+
+        .location-list li {
+            padding: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: #555;
+            cursor: pointer;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .location-list li:hover {
+            background: #f8f9fa;
+        }
+
+        .location-list li::before {
+            content: "📍";
+            font-size: 14px;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+            display: none;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        /* Индикатор масштаба */
+        .zoom-level {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .filter-sidebar { width: 280px; }
+            .tools-panel { padding: 4px 12px; gap: 8px; }
+            .zoom-btn { width: 36px; height: 36px; font-size: 18px; }
+            .filters-btn { padding: 8px 16px; font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="map-container" id="mapContainer">
+    <!-- Канвас карты (для зумирования) -->
+    <div class="map-canvas" id="mapCanvas">
+        <div class="spain-shape" id="spainShape">
+            <!-- Зеленые зоны -->
+            <div class="forest-zone forest1"></div>
+            <div class="forest-zone forest2"></div>
+            <div class="forest-zone forest3"></div>
+
+            <!-- Города на карте -->
+            <div class="city-marker madrid" onclick="event.stopPropagation(); alert('Мадрид: 245 отелей')">
+                <div class="city-dot"></div>
+                <div class="city-label">Мадрид</div>
+            </div>
+            <div class="city-marker barcelona" onclick="event.stopPropagation(); alert('Барселона: 189 отелей')">
+                <div class="city-dot"></div>
+                <div class="city-label">Барселона</div>
+            </div>
+            <div class="city-marker valencia" onclick="event.stopPropagation(); alert('Валенсия: 156 отелей')">
+                <div class="city-dot"></div>
+                <div class="city-label">Валенсия</div>
+            </div>
+            <div class="city-marker sevilla" onclick="event.stopPropagation(); alert('Севилья: 98 отелей')">
+                <div class="city-dot"></div>
+                <div class="city-label">Севилья</div>
+            </div>
+            <div class="city-marker malaga" onclick="event.stopPropagation(); alert('Малага: 112 отелей')">
+                <div class="city-dot"></div>
+                <div class="city-label">Малага</div>
+            </div>
+            <div class="city-marker bilbao" onclick="event.stopPropagation(); alert('Бильбао: 76 отелей')">
+                <div class="city-dot"></div>
+                <div class="city-label">Бильбао</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кнопка фильтров -->
+    <button class="filters-btn" id="filtersBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+        </svg>
+        Фильтры по отелям ▼
+    </button>
+
+    <!-- ПОНЕЛЬ ИНСТРУМЕНТОВ - КНОПКА "ЗАКРЫТЬ" ВОЗВРАЩАЕТ НА ПРЕДЫДУЩУЮ СТРАНИЦУ -->
+    <div class="tools-panel">
+        <button class="tool-icon" onclick="alert('Слои карты')">🗺️</button>
+        <button class="tool-icon" onclick="alert('Рисование')">✏️</button>
+        <button class="tool-icon" onclick="alert('Лассо')">⭕</button>
+        <button class="tool-icon" onclick="alert('Ссылка')">🔗</button>
+        <div class="tools-divider"></div>
+        <button class="close-tools-btn" onclick="window.location.href='javascript:history.back()'">
+            <span>✕</span> Закрыть
+        </button>
+    </div>
+
+    <!-- Кнопки зума -->
+    <div class="zoom-controls">
+        <button class="zoom-btn" id="zoomInBtn">+</button>
+        <button class="zoom-btn" id="zoomOutBtn">−</button>
+    </div>
+
+    <!-- Кнопка избранное -->
+    <button class="favorites-btn" onclick="window.location.href='/favorites'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ff4d4f" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+        <span>избранное</span>
+    </button>
+
+    <!-- Индикатор масштаба -->
+    <div class="zoom-level" id="zoomLevel">Масштаб: 100%</div>
+
+    <!-- Боковая панель фильтров -->
+    <div class="filter-sidebar" id="filterSidebar">
+        <div class="filter-header">
+            <span>⚙️ Фильтры по отелям</span>
+            <button class="filter-close" id="closeSidebar">✕</button>
+        </div>
+
+        <div class="filter-section">
+            <h4>📍 Популярные направления</h4>
+            <ul class="location-list">
+                <li onclick="alert('Мадрид: 245 отелей')">Мадрид</li>
+                <li onclick="alert('Барселона: 189 отелей')">Барселона</li>
+                <li onclick="alert('Валенсия: 156 отелей')">Валенсия</li>
+                <li onclick="alert('Севилья: 98 отелей')">Севилья</li>
+                <li onclick="alert('Малага: 112 отелей')">Малага</li>
+                <li onclick="alert('Бильбао: 76 отелей')">Бильбао</li>
+            </ul>
+        </div>
+
+
+    </div>
+
+    <!-- Затемнение фона -->
+    <div class="overlay" id="overlay"></div>
+</div>
+
+<script>
+    // ===== ЛОГИКА ПРИБЛИЖЕНИЯ/ОТДАЛЕНИЯ КАРТЫ =====
+
+    // Получаем элементы
+    const mapCanvas = document.getElementById('mapCanvas');
+    const zoomInBtn = document.getElementById('zoomInBtn');
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    const zoomLevelSpan = document.getElementById('zoomLevel');
+
+    // Переменные масштаба
+    let currentZoom = 1;
+    const ZOOM_STEP = 0.1;
+    const MIN_ZOOM = 0.5;
+    const MAX_ZOOM = 2;
+
+    // Функция обновления масштаба
+    function updateZoom() {
+        mapCanvas.style.transform = `scale(${currentZoom})`;
+        zoomLevelSpan.textContent = `Масштаб: ${Math.round(currentZoom * 100)}%`;
+    }
+
+    // Приблизить карту (кнопка +)
+    function zoomIn() {
+        if (currentZoom < MAX_ZOOM) {
+            currentZoom = Math.min(currentZoom + ZOOM_STEP, MAX_ZOOM);
+            updateZoom();
+        }
+    }
+
+    // Отдалить карту (кнопка -)
+    function zoomOut() {
+        if (currentZoom > MIN_ZOOM) {
+            currentZoom = Math.max(currentZoom - ZOOM_STEP, MIN_ZOOM);
+            updateZoom();
+        }
+    }
+
+    // Назначаем обработчики на кнопки
+    zoomInBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        zoomIn();
+    });
+
+    zoomOutBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        zoomOut();
+    });
+
+    // ===== ПЕРЕТАСКИВАНИЕ КАРТЫ МЫШКОЙ =====
+
+    let isDragging = false;
+    let startX, startY;
+    let translateX = 0, translateY = 0;
+
+    mapCanvas.addEventListener('mousedown', function(e) {
+        // Не включаем перетаскивание если клик по кнопке или маркеру
+        if (e.target.closest('.zoom-btn') || e.target.closest('.city-marker') ||
+            e.target.closest('.filters-btn') || e.target.closest('.tool-icon') ||
+            e.target.closest('.favorites-btn') || e.target.closest('.close-tools-btn')) {
+            return;
+        }
+        isDragging = true;
+        startX = e.clientX - translateX;
+        startY = e.clientY - translateY;
+        mapCanvas.style.cursor = 'grabbing';
+        e.preventDefault();
+    });
+
+    window.addEventListener('mousemove', function(e) {
+        if (!isDragging) return;
+        translateX = e.clientX - startX;
+        translateY = e.clientY - startY;
+        mapCanvas.style.transform = `scale(${currentZoom}) translate(${translateX / currentZoom}px, ${translateY / currentZoom}px)`;
+    });
+
+    window.addEventListener('mouseup', function() {
+        isDragging = false;
+        mapCanvas.style.cursor = 'grab';
+    });
+
+    // ===== ЗУМ КОЛЕСИКОМ МЫШИ =====
+
+    mapContainer.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        if (e.deltaY < 0) {
+            zoomIn();
+        } else {
+            zoomOut();
+        }
+    });
+
+    // ===== ОТКРЫТИЕ/ЗАКРЫТИЕ БОКОВОЙ ПАНЕЛИ =====
+
+    const filtersBtn = document.getElementById('filtersBtn');
+    const filterSidebar = document.getElementById('filterSidebar');
+    const closeSidebar = document.getElementById('closeSidebar');
+    const overlay = document.getElementById('overlay');
+
+    function openSidebar() {
+        filterSidebar.classList.add('open');
+        overlay.classList.add('show');
+    }
+
+    function closeSidebarFunc() {
+        filterSidebar.classList.remove('open');
+        overlay.classList.remove('show');
+    }
+
+    filtersBtn.addEventListener('click', openSidebar);
+    closeSidebar.addEventListener('click', closeSidebarFunc);
+    overlay.addEventListener('click', closeSidebarFunc);
+
+    // Инициализация
+    updateZoom();
+
+</script>
+
+</body>
+</html>

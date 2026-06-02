@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Избранное</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* Дополнительные стили для страницы избранного */
+        .favorites-container {
+            max-width: 900px;
+            margin: 60px auto 0 auto;
+            background-color: #2ec4b6;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .favorites-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Табы (Подборка / Мои отели) */
+        .tabs-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background-color: #229a8e;
+            color: white;
+        }
+
+        .tab.inactive {
+            background-color: white;
+            color: #2ec4b6;
+        }
+
+        /* Белая контентная область */
+        .content-box {
+            background-color: white;
+            border-radius: 12px;
+            padding: 40px;
+            min-height: 350px;
+        }
+
+        .content-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #000000;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        /* Список преимуществ */
+        .features-list {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .feature-icon {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .feature-text {
+            font-size: 15px;
+            color: #333333;
+            line-height: 1.4;
+        }
+
+        /* Стили для иконок */
+        .icon-heart {
+            color: #ff4d4f;
+            font-size: 24px;
+        }
+
+        .icon-bell {
+            color: #2ec4b6;
+            font-size: 24px;
+        }
+
+        .icon-share {
+            color: #2ec4b6;
+            font-size: 24px;
+        }
+
+        /* Подборка отелей (список) */
+        .hotels-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .favorite-hotel-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            transition: background 0.2s;
+        }
+
+        .favorite-hotel-card:hover {
+            background: #f8f9fa;
+        }
+
+        .hotel-info {
+            flex: 1;
+        }
+
+        .hotel-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #000;
+            margin-bottom: 5px;
+        }
+
+        .hotel-details {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .hotel-price {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2ec4b6;
+        }
+
+        .remove-favorite {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #ff4444;
+            margin-left: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-menu">
+    <span onclick="window.location.href='/'">Поиск туров</span>
+    <span onclick="window.location.href='/hot-tours'">Горящие туры</span>
+    <span onclick="window.location.href='/schedule'">Расписание чартеров</span>
+    <span onclick="window.location.href='/min-prices'">Минимальные цены</span>
+</div>
+
+<div class="favorites-container">
+    <!-- Шапка -->
+    <div class="favorites-header">
+        <div class="header-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+            Избранное
+        </div>
+        <button class="close-btn" onclick="window.location.href='/profile'">✕</button>
+    </div>
+
+    <!-- Табы (Подборка / Мои отели) -->
+    <div class="tabs-container">
+        <button class="tab active" id="tabCollection" onclick="switchTab('collection')">Подборка</button>
+        <button class="tab inactive" id="tabHotels" onclick="switchTab('hotels')">Мои отели</button>
+    </div>
+
+    <!-- Контент для вкладки "Подборка" -->
+    <div id="collectionContent" class="content-box">
+        <h2 class="content-title">Туры и отели ждут, когда станут Избранными</h2>
+
+        <div class="features-list">
+            <div class="feature-item">
+                <div class="feature-icon">❤️</div>
+                <div class="feature-text">Для этого просто нажмите на сердечко тура или отеля</div>
+            </div>
+
+            <div class="feature-item">
+                <div class="feature-icon">🔔</div>
+                <div class="feature-text">Подпишитесь на уведомления и следите за изменением цен, чтобы успеть выгодно купить тур</div>
+            </div>
+
+            <div class="feature-item">
+                <div class="feature-icon">📤</div>
+                <div class="feature-text">Делитесь вашей подборкой с близкими и друзьями в один клик</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Контент для вкладки "Мои отели" (изначально скрыт) -->
+    <div id="hotelsContent" class="content-box" style="display: none;">
+        <div class="hotels-list" id="favoriteHotelsList">
+            <!-- Сюда будут загружаться избранные отели -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // Данные для вкладки "Мои отели"
+    let favoriteHotels = [
+        {
+            id: 1,
+            name: "Petit Palace Posada del Peine",
+            location: "Мадрид, Испания",
+            stars: "★★★★☆",
+            price: 20512
+        },
+        {
+            id: 2,
+            name: "Casual del Cine Valencia Hotel",
+            location: "Валенсия, Испания",
+            stars: "★★★★☆",
+            price: 14895
+        }
+    ];
+
+    // Функция для переключения вкладок
+    function switchTab(tabName) {
+        const collectionTab = document.getElementById('tabCollection');
+        const hotelsTab = document.getElementById('tabHotels');
+        const collectionContent = document.getElementById('collectionContent');
+        const hotelsContent = document.getElementById('hotelsContent');
+
+        if (tabName === 'collection') {
+            collectionTab.classList.add('active');
+            collectionTab.classList.remove('inactive');
+            hotelsTab.classList.add('inactive');
+            hotelsTab.classList.remove('active');
+            collectionContent.style.display = 'block';
+            hotelsContent.style.display = 'none';
+        } else {
+            hotelsTab.classList.add('active');
+            hotelsTab.classList.remove('inactive');
+            collectionTab.classList.add('inactive');
+            collectionTab.classList.remove('active');
+            collectionContent.style.display = 'none';
+            hotelsContent.style.display = 'block';
+            renderFavoriteHotels();
+        }
+    }
+
+    // Функция для отображения избранных отелей
+    function renderFavoriteHotels() {
+        const container = document.getElementById('favoriteHotelsList');
+        if (!container) return;
+
+        if (favoriteHotels.length === 0) {
+            container.innerHTML = '<div class="empty-state">😔 У вас пока нет избранных отелей. Нажмите ❤️ на карточке отеля, чтобы добавить его сюда!</div>';
+            return;
+        }
+
+        let html = '';
+        for (let hotel of favoriteHotels) {
+            html += `
+                <div class="favorite-hotel-card" data-id="${hotel.id}">
+                    <div class="hotel-info">
+                        <div class="hotel-name">${hotel.name}</div>
+                        <div class="hotel-details">${hotel.location} • ${hotel.stars}</div>
+                    </div>
+                    <div class="hotel-price">${hotel.price.toLocaleString()} ₽</div>
+                    <button class="remove-favorite" onclick="removeFromFavorites(${hotel.id})">✕</button>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+    }
+
+    // Функция удаления из избранного
+    function removeFromFavorites(id) {
+        favoriteHotels = favoriteHotels.filter(hotel => hotel.id !== id);
+        renderFavoriteHotels();
+
+        // Показываем уведомление (опционально)
+        alert('Отель удален из избранного');
+    }
+
+    // Инициализация (по умолчанию показываем вкладку "Подборка")
+    console.log('Страница избранного загружена');
+</script>
+
+</body>
+</html>

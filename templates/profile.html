@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Профиль пользователя</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* Дополнительные стили только для профиля */
+        .user-info {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .user-phone {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        .user-email {
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Стили для контейнера аватара, чтобы фото корректно вписывалось */
+        .avatar-container {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            margin: 20px auto 15px auto;
+            overflow: hidden; /* Это важно: скрывает части изображения, выходящие за круг */
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            background: linear-gradient(135deg, #33A19F, #229a8e);
+        }
+
+        /* Стили для самого изображения */
+        .avatar-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Обеспечивает красивое заполнение круга, сохраняя пропорции */
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Верхнее меню -->
+<div class="top-menu">
+    <span onclick="window.location.href='/'">Поиск туров</span>
+    <span onclick="window.location.href='/hot-tours'">Горящие туры</span>
+    <span onclick="window.location.href='/schedule'">Расписание чартеров</span>
+    <span onclick="window.location.href='/min-prices'">Минимальные цены</span>
+</div>
+
+<div class="profile-container">
+    <!-- Кнопка назад -->
+    <button class="back-btn" onclick="window.location.href='/'">←</button>
+
+    <!-- Блок с фото профиля (ЗАМЕНИТЕ ССЫЛКУ В src) -->
+    <div class="avatar-container">
+        <img class="avatar-image"
+             src="https://psv4.userapi.com/s/v1/d2/o22_Lmm6-KHo5QGB3DKVytnoTXZHrOkh5tlmj6SnzLVSZQE2IOj5j8d80Sx-rVs_qVyIqo5edCY-IJv__xHqDx7Z3ZiAHR9TCgggLd1d7PPgFEbBM7uvqYrZ83DLyKNS4wPCXiQTwtGc/anutaandvarya.jpg"
+             alt="Аватар пользователя">
+    </div>
+
+    <!-- Информация о пользователе -->
+    <div class="user-info">
+        <div class="user-phone">+7 999 123-45-67</div>
+        <div class="user-email">user@example.com</div>
+    </div>
+
+    <!-- Меню профиля -->
+    <div class="profile-menu">
+        <button class="menu-item" onclick="window.location.href='/favorites'">❤️ Избранное</button>
+        <button class="menu-item" onclick="alert('Мои отели')">🏨 Мои отели</button>
+        <button class="menu-item" onclick="alert('Настройки')">⚙️ Настройки профиля</button>
+    </div>
+</div>
+
+</body>
+</html>

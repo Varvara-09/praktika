@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расписание чартеров</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* ===== ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ТОЛЬКО ДЛЯ СТРАНИЦЫ РАСПИСАНИЯ ===== */
+
+        .schedule-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Шапка страницы */
+        .schedule-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 50px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .main-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #000000;
+            flex-shrink: 0;
+        }
+
+        .description-text {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #1a5c55;
+            max-width: 550px;
+        }
+
+        /* Белая карточка */
+        .content-card {
+            background-color: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        /* Строка фильтров */
+        .filters-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            background-color: #e9ecef;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .filter-select:hover {
+            background-color: #d4d8dd;
+        }
+
+        /* Заголовок страны */
+        .country-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #000000;
+            margin-bottom: 20px;
+        }
+
+        /* Таблица рейсов */
+        .flights-table {
+            background-color: #d9d9d9;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #c8c8c8;
+        }
+
+        .flight-row {
+            display: flex;
+            align-items: center;
+            padding: 22px 35px;
+            border-bottom: 2px solid #b5b5b5;
+        }
+
+        .flight-row:last-child {
+            border-bottom: none;
+        }
+
+        .col-city {
+            font-size: 18px;
+            font-weight: 700;
+            color: #000000;
+            flex-shrink: 0;
+            width: 120px;
+        }
+
+        .col-duration {
+            flex: 1;
+            font-size: 18px;
+            font-weight: 700;
+            color: #000000;
+            padding-left: 20px;
+        }
+
+        .schedule-btn {
+            background-color: #2ec4b6;
+            color: #000000;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 28px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .schedule-btn:hover {
+            background-color: #26a89b;
+            transform: scale(1.02);
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-content h3 {
+            font-size: 24px;
+            color: #2ec4b6;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .modal-close {
+            background: #2ec4b6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .calendar-icon {
+            fill: none;
+            stroke: #000000;
+            stroke-width: 2.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="schedule-container">
+    <!-- Навигация (стили из внешнего CSS) -->
+    <div class="navbar">
+        <span onclick="window.location.href='/'" class="nav-item">Поиск туров</span>
+        <span onclick="window.location.href='/hot-tours'" class="nav-item">Горящие туры</span>
+        <span onclick="window.location.href='/schedule'" class="nav-item active">Расписание чартеров</span>
+        <span onclick="window.location.href='/min-prices'" class="nav-item">Минимальные цены</span>
+    </div>
+
+
+    <!-- Шапка -->
+    <div class="schedule-header">
+        <h1 class="main-title">Расписание чартеров</h1>
+        <p class="description-text">
+            Удобный подбор туров с помощью расписания чартерных рейсов. Все доступные направления для отдыха в одном окне: точные даты полетов и возможная длительность путевок, авиакомпании, туроператоры.
+        </p>
+    </div>
+
+    <!-- Контент -->
+    <div class="content-card">
+        <!-- Фильтры -->
+        <div class="filters-row">
+            <select class="filter-select" id="cityFrom">
+                <option value="Москва">Москва ✈️</option>
+                <option value="Санкт-Петербург">Санкт-Петербург ✈️</option>
+                <option value="Екатеринбург">Екатеринбург ✈️</option>
+                <option value="Новосибирск">Новосибирск ✈️</option>
+            </select>
+            <select class="filter-select" id="dateFilter">
+                <option value="nearest">Ближайшие даты</option>
+                <option value="may">Май 2026</option>
+                <option value="june">Июнь 2026</option>
+                <option value="july">Июль 2026</option>
+            </select>
+        </div>
+
+        <!-- Заголовок страны -->
+        <div class="country-header">
+            Испания <span style="font-size: 24px;">🇪🇸</span>
+        </div>
+
+        <!-- Таблица рейсов -->
+        <div class="flights-table" id="flightsTable">
+            <!-- Данные загружаются через JavaScript -->
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h3 id="modalCity">Расписание</h3>
+        <p id="modalInfo">Загрузка...</p>
+        <button class="modal-close" onclick="closeModal()">Закрыть</button>
+    </div>
+</div>
+
+<script>
+    // Данные о рейсах
+    const flightsData = {
+        'Москва': {
+            'Барселона': {
+                duration: '~ 4,5 ч',
+                schedule: '📅 Вылет: ПН, СР, ПТ в 10:00<br>🛬 Прилет: 14:30<br>✈️ Авиакомпания: Аэрофлот<br>🏢 Туроператор: Coral Travel'
+            },
+            'Мадрид': {
+                duration: '~ 4,5 ч',
+                schedule: '📅 Вылет: ВТ, ЧТ, СБ в 08:30<br>🛬 Прилет: 13:00<br>✈️ Авиакомпания: S7 Airlines<br>🏢 Туроператор: Anex Tour'
+            },
+            'Валенсия': {
+                duration: '~ 5,5 ч',
+                schedule: '📅 Вылет: ПН, СР в 15:00<br>📅 Вылет: ВТ, ПТ в 20:00<br>✈️ Авиакомпания: Уральские авиалинии<br>🏢 Туроператор: Pegas Touristik'
+            }
+        },
+        'Санкт-Петербург': {
+            'Барселона': {
+                duration: '~ 5,0 ч',
+                schedule: '📅 Вылет: СР, СБ в 12:00<br>🛬 Прилет: 17:00<br>✈️ Авиакомпания: Россия<br>🏢 Туроператор: Sunmar'
+            },
+            'Мадрид': {
+                duration: '~ 5,0 ч',
+                schedule: '📅 Вылет: ПН, ЧТ в 09:00<br>🛬 Прилет: 14:00<br>✈️ Авиакомпания: Nordwind<br>🏢 Туроператор: Интурист'
+            }
+        },
+        'Екатеринбург': {
+            'Барселона': {
+                duration: '~ 6,0 ч',
+                schedule: '📅 Вылет: ВТ, ПТ в 07:00<br>🛬 Прилет: 13:00<br>✈️ Авиакомпания: Уральские авиалинии<br>🏢 Туроператор: Coral Travel'
+            }
+        },
+        'Новосибирск': {
+            'Барселона': {
+                duration: '~ 7,5 ч',
+                schedule: '📅 Вылет: ЧТ в 06:00<br>🛬 Прилет: 13:30<br>✈️ Авиакомпания: S7 Airlines<br>🏢 Туроператор: Anex Tour'
+            }
+        }
+    };
+
+    // Города для отображения
+    const cities = ['Барселона', 'Мадрид', 'Валенсия'];
+
+    // Функция для отображения таблицы
+    function renderTable() {
+        const cityFrom = document.getElementById('cityFrom').value;
+        const tableContainer = document.getElementById('flightsTable');
+        const flights = flightsData[cityFrom] || {};
+
+        let html = '';
+
+        cities.forEach(city => {
+            const flight = flights[city];
+            if (flight) {
+                html += `
+                    <div class="flight-row">
+                        <div class="col-city">${city}</div>
+                        <div class="col-duration">${flight.duration}</div>
+                        <div class="col-action">
+                            <button class="schedule-btn" onclick="showSchedule('${cityFrom}', '${city}')">
+                                Расписание
+                                <svg class="calendar-icon" width="18" height="18" viewBox="0 0 24 24">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="flight-row">
+                        <div class="col-city">${city}</div>
+                        <div class="col-duration">—</div>
+                        <div class="col-action">
+                            <button class="schedule-btn" style="background-color:#ccc; cursor:not-allowed;" disabled>
+                                Нет рейсов
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+
+        tableContainer.innerHTML = html;
+    }
+
+    // Показать модальное окно с расписанием
+    function showSchedule(cityFrom, cityTo) {
+        const flight = flightsData[cityFrom]?.[cityTo];
+        if (flight) {
+            document.getElementById('modalCity').textContent = `${cityFrom} → ${cityTo}`;
+            document.getElementById('modalInfo').innerHTML = flight.schedule;
+            document.getElementById('modal').classList.add('show');
+        }
+    }
+
+    // Закрыть модальное окно
+    function closeModal() {
+        document.getElementById('modal').classList.remove('show');
+    }
+
+    // Слушатели событий
+    document.getElementById('cityFrom').addEventListener('change', renderTable);
+    document.getElementById('dateFilter').addEventListener('change', function() {
+        renderTable();
+    });
+
+    // Закрытие модального окна при клике вне его
+    document.getElementById('modal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeModal();
+        }
+    });
+
+    // Инициализация
+    renderTable();
+</script>
+
+</body>
+</html>

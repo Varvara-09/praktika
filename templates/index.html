@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поиск туров</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+    <div class="top-menu">
+        <span onclick="window.location.href='/'">Поиск туров</span>
+        <span onclick="window.location.href='/hot-tours'">Горящие туры</span>
+        <span onclick="window.location.href='/schedule'">Расписание чартеров</span>
+        <span onclick="window.location.href='/min-prices'">Минимальные цены</span>
+    </div>
+
+    <div class="header-card">
+        <div class="title-section">
+            <h1>Поможем найти тур дешевле</h1>
+            <p>организаторы туров для туристов и турагентов</p>
+        </div>
+        <button class="profile-btn" onclick="window.location.href='/profile'">Мой профиль</button>
+    </div>
+
+    <form action="/search-tours" method="post" class="search-card">
+        <table class="search-table">
+            <tr>
+                <td><div class="label">Город вылета</div><input type="text" name="city_from" class="value" value="{{ city_from }}"></td>
+                <td><div class="label">Страна</div><input type="text" name="country" class="value" value="{{ country }}"></td>
+                <td><div class="label">Дата вылета</div><input type="text" name="date_from" class="value" value="{{ date_from }}"></td>
+                <td><div class="label">Ночей</div><input type="text" name="nights" class="value" value="{{ nights }}"></td>
+                <td><div class="label">Туристы</div><input type="text" name="tourists" class="value" value="{{ tourists }}"></td>
+                <td><button type="submit" class="search-btn">Найти туры</button></td>
+            </tr>
+        </table>
+
+
+    </form>
+</div>
+</body>
+</html>
